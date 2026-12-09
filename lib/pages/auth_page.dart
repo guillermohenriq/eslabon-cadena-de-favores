@@ -282,14 +282,7 @@ class _PanelMarca extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: const LogoEslabon(tamano: 56),
-          ),
+          const IconoApp(tamano: 80),
           const SizedBox(height: 32),
           Text(
             'Cada favor suma un eslabón a tu comunidad.',

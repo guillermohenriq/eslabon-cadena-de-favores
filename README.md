@@ -74,7 +74,29 @@ lib/
 ├── theme/app_theme.dart      # Identidad visual (terracota, salvia y crema)
 └── utils/                    # Validadores y formato de fechas
 test/                         # Pruebas de modelos, validadores, avisos y widgets
+assets/branding/              # Logo, ícono de la app y lámina de marca
+tool/generar_marca.py         # Dibuja el logo y los íconos a partir de una sola geometría
 firestore.rules               # Reglas de seguridad
+```
+
+## Marca e íconos
+
+El logo son dos eslabones entrelazados en terracota y salvia sobre crema, inclinados a 45°.
+Cada eslabón pasa por encima del otro en uno de los cruces, como en una cadena real.
+La geometría completa está en `tool/generar_marca.py`, y `assets/branding/lamina_de_marca.png`
+muestra cómo se construye.
+
+- **Dentro de la app:** el widget `LogoEslabon` usa `logo_claro.png` u `logo_oscuro.png`
+  según el tema; `IconoApp` muestra el ícono en el panel de bienvenida.
+- **Ícono de la app:** Android (ícono adaptable y temático en Android 13+), iOS, web
+  (favicon y "maskable"), Windows y macOS. Los genera `flutter_launcher_icons`, con la
+  configuración al final de `pubspec.yaml`.
+
+Para cambiar el logo, editar las medidas o colores en `tool/generar_marca.py` y ejecutar:
+
+```bash
+python3 tool/generar_marca.py      # requiere pycairo
+dart run flutter_launcher_icons
 ```
 
 ## Modelo de datos (Firestore)
@@ -97,7 +119,8 @@ valoraciones/{favorId}_{autorId}    favorId, favorTitulo, autorId, autorNombre,
 
 Flutter 3.47 y Dart 3.13, con estos paquetes: `firebase_core`, `firebase_auth`,
 `cloud_firestore`, `shared_preferences`, `flutter_local_notifications`, `intl` y
-`flutter_localizations`. No se usa un gestor de estado externo; el estado se maneja con
+`flutter_localizations`; `flutter_launcher_icons` solo en desarrollo, para generar los íconos.
+No se usa un gestor de estado externo; el estado se maneja con
 `setState`, `StreamBuilder` y `ValueListenableBuilder`.
 
 ## Configuración

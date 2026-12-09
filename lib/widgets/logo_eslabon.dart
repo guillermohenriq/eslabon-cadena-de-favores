@@ -1,25 +1,38 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
+/// Rutas de las imágenes de la marca (se generan con tool/generar_marca.py).
+abstract final class RecursosMarca {
+  static const logoClaro = 'assets/branding/logo_claro.png';
+  static const logoOscuro = 'assets/branding/logo_oscuro.png';
+  static const iconoApp = 'assets/branding/icono_app.png';
+}
+
 /// Logotipo de la app: dos eslabones entrelazados.
+///
+/// Usa la versión con colores claros cuando el tema es oscuro, para que
+/// se lea bien sobre el fondo.
 class LogoEslabon extends StatelessWidget {
-  const LogoEslabon({super.key, this.tamano = 48, this.conNombre = false});
+  const LogoEslabon({
+    super.key,
+    this.tamano = 48,
+    this.conNombre = false,
+  });
 
   final double tamano;
   final bool conNombre;
 
   @override
   Widget build(BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
-    final logo = SizedBox.square(
-      dimension: tamano,
-      child: CustomPaint(
-        painter: _PintorEslabones(
-          colorA: esquema.primary,
-          colorB: esquema.secondary,
-        ),
-      ),
+    final tema = Theme.of(context);
+    final esOscuro = tema.brightness == Brightness.dark;
+    final logo = Image.asset(
+      esOscuro ? RecursosMarca.logoOscuro : RecursosMarca.logoClaro,
+      width: tamano,
+      height: tamano,
+      filterQuality: FilterQuality.medium,
+      // Si va junto al nombre, el texto ya lo describe.
+      semanticLabel: conNombre ? null : 'Eslabón',
+      excludeFromSemantics: conNombre,
     );
     if (!conNombre) return logo;
     return Row(
@@ -29,63 +42,33 @@ class LogoEslabon extends StatelessWidget {
         SizedBox(width: tamano * .25),
         Text(
           'Eslabón',
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontSize: tamano * .6, color: esquema.onSurface),
+          style: tema.textTheme.headlineMedium?.copyWith(
+            fontSize: tamano * .6,
+            color: tema.colorScheme.onSurface,
+          ),
         ),
       ],
     );
   }
 }
 
-class _PintorEslabones extends CustomPainter {
-  _PintorEslabones({required this.colorA, required this.colorB});
+/// El ícono de la app tal como se ve en el teléfono (cuadrado redondeado).
+class IconoApp extends StatelessWidget {
+  const IconoApp({super.key, this.tamano = 80});
 
-  final Color colorA;
-  final Color colorB;
+  final double tamano;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final grosor = size.width * .13;
-    final ancho = size.width * .62;
-    final alto = size.width * .36;
-    final radio = Radius.circular(alto / 2);
-
-    canvas.save();
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.rotate(-math.pi / 4);
-
-    Paint pincel(Color color) => Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = grosor
-      ..strokeCap = StrokeCap.round;
-
-    final eslabonA = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: Offset(-ancho * .28, 0),
-        width: ancho,
-        height: alto,
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(tamano * .225),
+      child: Image.asset(
+        RecursosMarca.iconoApp,
+        width: tamano,
+        height: tamano,
+        filterQuality: FilterQuality.medium,
+        semanticLabel: 'Ícono de Eslabón',
       ),
-      radio,
     );
-    final eslabonB = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: Offset(ancho * .28, 0),
-        width: ancho,
-        height: alto,
-      ),
-      radio,
-    );
-
-    canvas.drawRRect(eslabonA, pincel(colorA));
-    canvas.drawRRect(eslabonB, pincel(colorB));
-    // Redibuja un tramo del primer eslabón encima para el efecto entrelazado.
-    canvas.clipRect(Rect.fromLTWH(0, -alto, ancho, alto));
-    canvas.drawRRect(eslabonA, pincel(colorA));
-    canvas.restore();
   }
-
-  @override
-  bool shouldRepaint(_PintorEslabones old) =>
-      old.colorA != colorA || old.colorB != colorB;
 }

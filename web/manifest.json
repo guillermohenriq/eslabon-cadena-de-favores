@@ -3,7 +3,7 @@
     "short_name": "Eslabón",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#B4492F",
+    "background_color": "#FBF5EE",
     "theme_color": "#B4492F",
     "description": "Cadena de favores para tu comunidad.",
     "orientation": "portrait-primary",
