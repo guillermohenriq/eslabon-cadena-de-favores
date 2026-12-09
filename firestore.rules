@@ -1,0 +1,103 @@
+rules_version = '2';
+
+// Reglas de seguridad de Eslabón.
+// Publicar con:  firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function sesionIniciada() {
+      return request.auth != null;
+    }
+
+    function soy(uid) {
+      return sesionIniciada() && request.auth.uid == uid;
+    }
+
+    // true si el cambio solo toca los campos indicados.
+    function soloCambia(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+    }
+
+    // El único cambio en postulantesIds es agregar o quitar mi propio uid.
+    function soloCambiaMiPostulacion() {
+      let antes = resource.data.postulantesIds.toSet();
+      let despues = request.resource.data.postulantesIds.toSet();
+      return despues.difference(antes).union(antes.difference(despues))
+        == [request.auth.uid].toSet();
+    }
+
+    // ---------- Perfiles ----------
+    match /usuarios/{uid} {
+      allow read: if sesionIniciada();
+      allow create: if soy(uid);
+      allow update: if soy(uid) && soloCambia(['nombre', 'zona']);
+      allow delete: if false;
+    }
+
+    // ---------- Favores ----------
+    match /favores/{favorId} {
+      allow read: if sesionIniciada();
+
+      allow create: if sesionIniciada()
+        && request.resource.data.solicitanteId == request.auth.uid
+        && request.resource.data.estado == 'solicitado'
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() >= 5
+        && request.resource.data.titulo.size() <= 60
+        && request.resource.data.tiempoEstimadoMin is int
+        && request.resource.data.tiempoEstimadoMin >= 5
+        && request.resource.data.tiempoEstimadoMin <= 480;
+
+      // Solo se elimina mientras nadie haya sido elegido.
+      allow delete: if soy(resource.data.solicitanteId)
+        && resource.data.estado == 'solicitado';
+
+      allow update: if sesionIniciada()
+        && request.resource.data.ultimoCambioPor == request.auth.uid
+        && request.resource.data.solicitanteId == resource.data.solicitanteId
+        // Solo queda "completado" si ambas personas confirmaron.
+        && (request.resource.data.estado != 'completado'
+            || (request.resource.data.confirmoSolicitante == true
+                && request.resource.data.confirmoVoluntario == true))
+        && (
+          // Quien pidió el favor: editar, elegir, iniciar, confirmar y valorar.
+          (soy(resource.data.solicitanteId) && soloCambia([
+            'titulo', 'descripcion', 'categoria', 'zona', 'tiempoEstimadoMin',
+            'voluntarioId', 'voluntarioNombre', 'estado', 'confirmoSolicitante',
+            'completadoEn', 'valoroSolicitante', 'ultimoCambioPor', 'actualizadoEn'
+          ]))
+          // El voluntario elegido: iniciar, confirmar y valorar.
+          || (soy(resource.data.voluntarioId) && soloCambia([
+            'estado', 'confirmoVoluntario', 'completadoEn', 'valoroVoluntario',
+            'ultimoCambioPor', 'actualizadoEn'
+          ]))
+          // Cualquier persona: ofrecerse o retirarse mientras está abierto.
+          || (resource.data.estado == 'solicitado'
+              && !soy(resource.data.solicitanteId)
+              && soloCambia(['postulantesIds', 'ultimoCambioPor', 'actualizadoEn'])
+              && soloCambiaMiPostulacion())
+        );
+
+      // Ofertas: el id del documento es el uid del voluntario.
+      match /ofertas/{voluntarioId} {
+        allow read: if sesionIniciada();
+        allow create: if soy(voluntarioId);
+        allow delete: if soy(voluntarioId)
+          || soy(get(/databases/$(database)/documents/favores/$(favorId)).data.solicitanteId);
+        allow update: if false;
+      }
+    }
+
+    // ---------- Valoraciones ----------
+    match /valoraciones/{valoracionId} {
+      allow read: if sesionIniciada();
+      allow create: if sesionIniciada()
+        && request.resource.data.autorId == request.auth.uid
+        && valoracionId == request.resource.data.favorId + '_' + request.auth.uid
+        && request.resource.data.estrellas is int
+        && request.resource.data.estrellas >= 1
+        && request.resource.data.estrellas <= 5;
+      allow update, delete: if false;
+    }
+  }
+}

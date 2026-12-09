@@ -1,0 +1,61 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+import 'firebase_options.dart';
+import 'pages/auth_gate.dart';
+import 'services/notificacion_service.dart';
+import 'services/preferencias_service.dart';
+import 'theme/app_theme.dart';
+import 'widgets/vista_estado.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Fechas en español ("12 dic 2026").
+  await initializeDateFormatting('es');
+  await PreferenciasService.instancia.inicializar();
+
+  String? errorFirebase;
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    errorFirebase = 'No se pudo conectar con Firebase.\n$e';
+  }
+
+  await NotificacionService.instancia.inicializar();
+
+  runApp(EslabonApp(errorFirebase: errorFirebase));
+}
+
+class EslabonApp extends StatelessWidget {
+  const EslabonApp({super.key, this.errorFirebase});
+
+  final String? errorFirebase;
+
+  @override
+  Widget build(BuildContext context) {
+    // Se reconstruye cuando el usuario cambia el tema en su perfil.
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: PreferenciasService.instancia.modoTema,
+      builder: (context, modoTema, _) {
+        return MaterialApp(
+          title: 'Eslabón',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.claro(),
+          darkTheme: AppTheme.oscuro(),
+          themeMode: modoTema,
+          locale: const Locale('es'),
+          supportedLocales: const [Locale('es')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: errorFirebase == null
+              ? const AuthGate()
+              : Scaffold(body: VistaError(mensaje: errorFirebase!)),
+        );
+      },
+    );
+  }
+}
