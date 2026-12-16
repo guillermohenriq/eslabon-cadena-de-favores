@@ -122,6 +122,7 @@ class FavorService {
           'categoria': favor.categoria.name,
           'zona': favor.zona,
           'tiempoEstimadoMin': favor.tiempoEstimadoMin,
+          'precio': favor.precio,
           'ultimoCambioPor': favor.solicitanteId,
           'actualizadoEn': FieldValue.serverTimestamp(),
         });

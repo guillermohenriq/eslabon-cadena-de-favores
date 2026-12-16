@@ -69,6 +69,16 @@ class Validadores {
     return null;
   }
 
+  /// Precio en lempiras: de 0 (gratis) a 10,000.
+  static String? precio(String? valor) {
+    final texto = valor?.trim() ?? '';
+    if (texto.isEmpty) return 'Escribe un precio, o 0 si es gratis.';
+    final lempiras = int.tryParse(texto);
+    if (lempiras == null || lempiras < 0) return 'Escribe solo números.';
+    if (lempiras > 10000) return 'Máximo L 10,000.';
+    return null;
+  }
+
   static String? comentario(String? valor) {
     final texto = valor?.trim() ?? '';
     if (texto.isEmpty) return 'Cuéntanos cómo te fue.';

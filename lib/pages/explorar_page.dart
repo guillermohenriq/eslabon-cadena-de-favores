@@ -14,7 +14,7 @@ import '../widgets/tarjeta_favor.dart';
 import '../widgets/vista_estado.dart';
 import 'detalle_favor_page.dart';
 
-enum _Orden { recientes, antiguos, masCortos }
+enum _Orden { recientes, antiguos, masCortos, mejorPrecio }
 
 /// Pantalla 2: lista de favores con búsqueda, filtros y orden.
 class ExplorarPage extends StatefulWidget {
@@ -99,6 +99,8 @@ class _ExplorarPageState extends State<ExplorarPage> {
         resultado.sort(
           (a, b) => a.tiempoEstimadoMin.compareTo(b.tiempoEstimadoMin),
         );
+      case _Orden.mejorPrecio:
+        resultado.sort((a, b) => b.precio.compareTo(a.precio));
     }
     return resultado;
   }
@@ -273,6 +275,7 @@ class _ExplorarPageState extends State<ExplorarPage> {
                   _Orden.recientes => 'Más recientes',
                   _Orden.antiguos => 'Más antiguos',
                   _Orden.masCortos => 'Más rápidos',
+                  _Orden.mejorPrecio => 'Mejor precio',
                 },
                 activo: false,
                 opciones: const {

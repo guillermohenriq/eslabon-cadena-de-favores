@@ -8,6 +8,7 @@ import '../models/usuario.dart';
 import '../models/zonas.dart';
 import '../services/favor_service.dart';
 import '../services/servicio_excepcion.dart';
+import '../utils/formato.dart';
 import '../utils/validadores.dart';
 import '../widgets/boton_carga.dart';
 import '../widgets/campo_texto.dart';
@@ -40,6 +41,10 @@ class _FormularioFavorPageState extends State<FormularioFavorPage> {
     text: widget.favor?.tiempoEstimadoMin.toString() ?? '30',
   );
 
+  late final _precio = TextEditingController(
+    text: widget.favor?.precio.toString(),
+  );
+
   late CategoriaFavor? _categoria = widget.favor?.categoria;
   late String _zona =
       widget.favor?.zona ??
@@ -51,6 +56,7 @@ class _FormularioFavorPageState extends State<FormularioFavorPage> {
   bool _hayCambios = false;
 
   static const _tiemposRapidos = [15, 30, 60, 120];
+  static const _preciosRapidos = [0, 50, 100, 200];
 
   bool get _esEdicion => widget.favor != null;
 
@@ -59,6 +65,7 @@ class _FormularioFavorPageState extends State<FormularioFavorPage> {
     _titulo.dispose();
     _descripcion.dispose();
     _tiempo.dispose();
+    _precio.dispose();
     super.dispose();
   }
 
@@ -76,6 +83,7 @@ class _FormularioFavorPageState extends State<FormularioFavorPage> {
     setState(() => _guardando = true);
     try {
       final minutos = int.parse(_tiempo.text.trim());
+      final precio = int.parse(_precio.text.trim());
       if (_esEdicion) {
         await _favorService.actualizarFavor(
           widget.favor!.copyWith(
@@ -84,6 +92,7 @@ class _FormularioFavorPageState extends State<FormularioFavorPage> {
             categoria: _categoria,
             zona: _zona,
             tiempoEstimadoMin: minutos,
+            precio: precio,
           ),
         );
       } else {
@@ -95,6 +104,7 @@ class _FormularioFavorPageState extends State<FormularioFavorPage> {
             categoria: _categoria!,
             zona: _zona,
             tiempoEstimadoMin: minutos,
+            precio: precio,
             estado: EstadoFavor.solicitado,
             solicitanteId: widget.yo.id,
             solicitanteNombre: widget.yo.nombre,
@@ -250,6 +260,38 @@ class _FormularioFavorPageState extends State<FormularioFavorPage> {
                         onSelected: (_) {
                           setState(() {
                             _tiempo.text = '$minutos';
+                            _hayCambios = true;
+                          });
+                        },
+                      ),
+                  ],
+                ),
+                const TituloSeccion(texto: '¿Cuánto ofreces?'),
+                TextFormField(
+                  controller: _precio,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  validator: Validadores.precio,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  onChanged: (_) => setState(() {}),
+                  decoration: const InputDecoration(
+                    labelText: 'Precio del favor',
+                    suffixText: 'lempiras',
+                    helperText: 'Lo pagas directamente a quien te ayude.',
+                    prefixIcon: Icon(Icons.payments_outlined),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final precio in _preciosRapidos)
+                      ChoiceChip(
+                        label: Text(Formato.precio(precio)),
+                        selected: _precio.text == '$precio',
+                        onSelected: (_) {
+                          setState(() {
+                            _precio.text = '$precio';
                             _hayCambios = true;
                           });
                         },

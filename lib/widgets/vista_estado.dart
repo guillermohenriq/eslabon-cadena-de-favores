@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'animacion_lottie.dart';
+
 /// Indicador de carga con un mensaje opcional.
 class VistaCargando extends StatelessWidget {
   const VistaCargando({super.key, this.mensaje = 'Cargando...'});
@@ -14,8 +16,8 @@ class VistaCargando extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 16),
+            const AnimacionLottie(Animacion.carga),
+            const SizedBox(height: 8),
             Text(mensaje, textAlign: TextAlign.center),
           ],
         ),
@@ -50,15 +52,25 @@ class VistaVacia extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: esquema.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icono, size: 40, color: esquema.onPrimaryContainer),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  const AnimacionLottie(Animacion.vacio, tamano: 160),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: esquema.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      icono,
+                      size: 40,
+                      color: esquema.onPrimaryContainer,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 8),
               Text(
                 titulo,
                 textAlign: TextAlign.center,
@@ -88,7 +100,6 @@ class VistaError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
@@ -97,8 +108,8 @@ class VistaError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.cloud_off_rounded, size: 56, color: esquema.error),
-              const SizedBox(height: 16),
+              const AnimacionLottie(Animacion.error),
+              const SizedBox(height: 8),
               Text(
                 'Algo salió mal',
                 style: Theme.of(context).textTheme.titleLarge,

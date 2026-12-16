@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/validadores.dart';
+import 'animacion_lottie.dart';
 
 /// Muestra un mensaje breve en la parte inferior de la pantalla.
 void mostrarMensaje(
@@ -69,6 +70,38 @@ Future<bool> confirmarAccion(
     ),
   );
   return respuesta ?? false;
+}
+
+/// Celebra que el favor se completó.
+/// Devuelve true si la persona quiere valorar la experiencia ahora.
+Future<bool> celebrarFavorCompletado(BuildContext context) async {
+  final valorar = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      final fondo = Theme.of(context).colorScheme.surfaceContainerHigh;
+      return AlertDialog(
+        backgroundColor: fondo,
+        icon: AnimacionLottie(Animacion.exito, tamano: 180, fondo: fondo),
+        title: const Text('¡Favor completado!', textAlign: TextAlign.center),
+        content: const Text(
+          'Sumaste un eslabón a tu comunidad. ¿Cómo fue la experiencia?',
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Más tarde'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Valorar ahora'),
+          ),
+        ],
+      );
+    },
+  );
+  return valorar ?? false;
 }
 
 /// Diálogo para que el voluntario escriba un mensaje opcional al ofrecerse.

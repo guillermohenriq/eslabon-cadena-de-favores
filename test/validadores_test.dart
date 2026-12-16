@@ -34,6 +34,14 @@ void main() {
       );
     });
 
+    test('precio entre 0 y 10000 lempiras', () {
+      expect(Validadores.precio(''), isNotNull);
+      expect(Validadores.precio('abc'), isNotNull);
+      expect(Validadores.precio('10001'), isNotNull);
+      expect(Validadores.precio('0'), isNull);
+      expect(Validadores.precio('150'), isNull);
+    });
+
     test('tiempo estimado entre 5 y 480 minutos', () {
       expect(Validadores.tiempoEstimado(''), isNotNull);
       expect(Validadores.tiempoEstimado('abc'), isNotNull);

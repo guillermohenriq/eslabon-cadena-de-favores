@@ -1,3 +1,4 @@
+import '../utils/formato.dart';
 import 'categoria_favor.dart';
 import 'convertidores.dart';
 import 'estado_favor.dart';
@@ -16,6 +17,7 @@ class Favor {
     required this.solicitanteId,
     required this.solicitanteNombre,
     required this.creadoEn,
+    this.precio = 0,
     this.voluntarioId,
     this.voluntarioNombre,
     this.postulantesIds = const [],
@@ -34,6 +36,10 @@ class Favor {
   final String zona;
   final int tiempoEstimadoMin;
   final EstadoFavor estado;
+
+  /// Lo que ofrece quien pide el favor, en lempiras. 0 significa gratis.
+  /// Es un acuerdo entre las personas: la app no procesa pagos.
+  final int precio;
 
   final String solicitanteId;
   final String solicitanteNombre;
@@ -90,6 +96,9 @@ class Favor {
     return '$horas h $minutos min';
   }
 
+  /// Ejemplo: 0 -> "Gratis", 150 -> "L 150".
+  String get precioLegible => Formato.precio(precio);
+
   // ---------- Conversión con Firestore ----------
 
   factory Favor.desdeMapa(String id, Map<String, dynamic> mapa) {
@@ -101,6 +110,8 @@ class Favor {
       zona: mapa['zona'] as String? ?? '',
       tiempoEstimadoMin: (mapa['tiempoEstimadoMin'] as num?)?.toInt() ?? 0,
       estado: EstadoFavor.desdeNombre(mapa['estado'] as String?),
+      // Los favores publicados antes de existir el precio son gratis.
+      precio: (mapa['precio'] as num?)?.toInt() ?? 0,
       solicitanteId: mapa['solicitanteId'] as String? ?? '',
       solicitanteNombre: mapa['solicitanteNombre'] as String? ?? 'Anónimo',
       voluntarioId: mapa['voluntarioId'] as String?,
@@ -127,6 +138,7 @@ class Favor {
       'zona': zona,
       'tiempoEstimadoMin': tiempoEstimadoMin,
       'estado': estado.name,
+      'precio': precio,
       'solicitanteId': solicitanteId,
       'solicitanteNombre': solicitanteNombre,
       'voluntarioId': voluntarioId,
@@ -146,6 +158,7 @@ class Favor {
     CategoriaFavor? categoria,
     String? zona,
     int? tiempoEstimadoMin,
+    int? precio,
   }) {
     return Favor(
       id: id,
@@ -155,6 +168,7 @@ class Favor {
       zona: zona ?? this.zona,
       tiempoEstimadoMin: tiempoEstimadoMin ?? this.tiempoEstimadoMin,
       estado: estado,
+      precio: precio ?? this.precio,
       solicitanteId: solicitanteId,
       solicitanteNombre: solicitanteNombre,
       voluntarioId: voluntarioId,

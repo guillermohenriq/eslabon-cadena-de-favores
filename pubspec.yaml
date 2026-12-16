@@ -43,6 +43,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   firebase_messaging: ^17.2.0
+  lottie: ^3.8.2
 
 dev_dependencies:
   flutter_test:
@@ -68,6 +69,8 @@ flutter:
     - assets/branding/logo_claro.png
     - assets/branding/logo_oscuro.png
     - assets/branding/icono_app.png
+    # Animaciones (las genera tool/generar_lotties.py).
+    - assets/lottie/
 
 # Íconos de la app para cada plataforma. Para regenerarlos:
 #   python3 tool/generar_marca.py && dart run flutter_launcher_icons

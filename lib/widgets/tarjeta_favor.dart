@@ -105,6 +105,11 @@ class TarjetaFavor extends StatelessWidget {
                     spacing: 14,
                     runSpacing: 6,
                     children: [
+                      DatoIcono(
+                        icono: Icons.payments_outlined,
+                        texto: favor.precioLegible,
+                        destacado: true,
+                      ),
                       DatoIcono(icono: Icons.place_outlined, texto: favor.zona),
                       DatoIcono(
                         icono: Icons.schedule_rounded,

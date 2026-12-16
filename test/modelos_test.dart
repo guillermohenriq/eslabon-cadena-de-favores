@@ -21,6 +21,7 @@ Favor favorDePrueba({
     categoria: CategoriaFavor.mascotas,
     zona: 'Centro',
     tiempoEstimadoMin: minutos,
+    precio: 150,
     estado: estado,
     solicitanteId: 'ana',
     solicitanteNombre: 'Ana López',
@@ -58,6 +59,7 @@ void main() {
       expect(copia.categoria, CategoriaFavor.mascotas);
       expect(copia.estado, EstadoFavor.solicitado);
       expect(copia.tiempoEstimadoMin, 90);
+      expect(copia.precio, 150);
       expect(copia.postulantesIds, ['luis']);
       expect(copia.creadoEn, original.creadoEn);
       expect(mapa['categoria'], 'mascotas');
@@ -68,12 +70,20 @@ void main() {
       expect(favor.categoria, CategoriaFavor.otro);
       expect(favor.estado, EstadoFavor.solicitado);
       expect(favor.postulantesIds, isEmpty);
+      expect(favor.precioLegible, 'Gratis');
     });
 
     test('muestra el tiempo estimado de forma legible', () {
       expect(favorDePrueba(minutos: 45).tiempoLegible, '45 min');
       expect(favorDePrueba(minutos: 60).tiempoLegible, '1 h');
       expect(favorDePrueba(minutos: 90).tiempoLegible, '1 h 30 min');
+    });
+
+    test('muestra el precio en lempiras', () {
+      final favor = favorDePrueba();
+      expect(favor.precioLegible, 'L 150');
+      expect(favor.copyWith(precio: 1500).precioLegible, 'L 1,500');
+      expect(favor.copyWith(precio: 0).precioLegible, 'Gratis');
     });
 
     test('identifica el rol y las confirmaciones de cada persona', () {

@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 
-/// Funciones para mostrar fechas de forma amigable.
+/// Funciones para mostrar fechas y precios de forma amigable.
 class Formato {
   Formato._();
 
@@ -24,6 +24,12 @@ class Formato {
   /// "diciembre de 2026"
   static String mesYAnio(DateTime fecha) {
     return DateFormat("MMMM 'de' y", 'es').format(fecha);
+  }
+
+  /// Precio en lempiras: 0 es "Gratis" y 1500 es "L 1,500".
+  static String precio(int lempiras) {
+    if (lempiras == 0) return 'Gratis';
+    return 'L ${NumberFormat('#,##0', 'en').format(lempiras)}';
   }
 
   /// Minúsculas y sin tildes, para que "Matemáticas" coincida con "matematicas".

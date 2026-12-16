@@ -159,12 +159,15 @@ class _DetalleFavorPageState extends State<DetalleFavorPage> {
       exito = true;
     });
     if (!mounted || !exito) return;
-    mostrarMensaje(
-      context,
-      completado
-          ? '¡Favor completado! Ahora puedes valorar la experiencia.'
-          : 'Confirmaste. Falta la confirmación de la otra persona.',
-    );
+    if (!completado) {
+      mostrarMensaje(
+        context,
+        'Confirmaste. Falta la confirmación de la otra persona.',
+      );
+      return;
+    }
+    final valorarAhora = await celebrarFavorCompletado(context);
+    if (valorarAhora && mounted) await _valorar(favor);
   }
 
   Future<void> _valorar(Favor favor) async {
@@ -358,6 +361,11 @@ class _DetalleFavorPageState extends State<DetalleFavorPage> {
           spacing: 16,
           runSpacing: 6,
           children: [
+            DatoIcono(
+              icono: Icons.payments_outlined,
+              texto: favor.precioLegible,
+              destacado: true,
+            ),
             DatoIcono(icono: Icons.place_outlined, texto: favor.zona),
             DatoIcono(
               icono: Icons.schedule_rounded,

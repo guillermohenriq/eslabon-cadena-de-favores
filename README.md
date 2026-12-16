@@ -33,6 +33,7 @@ ambas personas confirman que el favor se realizó y se valoran mutuamente.
 
 **Elemento diferenciador:**
 
+- **Precio acordado desde el inicio.** Quien pide el favor indica cuánto ofrece en lempiras, o que es gratis.
 - **Reputación con insignias.** Primer eslabón, Mano amiga, Pilar del barrio y Cinco estrellas.
 - **Ofertas con contexto.** El solicitante elige viendo las estrellas y los favores realizados de cada voluntario.
 - **Avisos en tiempo real.** Cada aviso le dice a la persona qué le toca hacer.
@@ -49,7 +50,7 @@ ambas personas confirman que el favor se realizó y se valoran mutuamente.
 | SharedPreferences | Tema claro/oscuro, avisos activados, filtros de zona y categoría, último correo (`PreferenciasService`) |
 | Notificaciones locales | `flutter_local_notifications`: nuevo voluntario, te eligieron, falta confirmar, favor completado (`AvisosFavoresService` + `NotificacionService`) |
 | Notificaciones push | `firebase_messaging` (Firebase Cloud Messaging): mensajes enviados desde la consola de Firebase, por tema o a un dispositivo (`PushService`) |
-| Estados de UI | `VistaCargando`, `VistaVacia`, `VistaError`, `BotonCarga`, SnackBars de éxito/error |
+| Estados de UI | `VistaCargando`, `VistaVacia`, `VistaError` (con animaciones Lottie), `BotonCarga`, SnackBars de éxito/error |
 | Validaciones | `Validadores` + formularios con `autovalidateMode` |
 | Concurrencia | Transacciones de Firestore para ofrecerse, elegir, confirmar y valorar |
 | Diseño adaptable | Barra inferior en teléfono, riel lateral en tablet/escritorio, cuadrícula de 1 a 4 columnas |
@@ -78,7 +79,9 @@ lib/
 └── utils/                    # Validadores y formato de fechas
 test/                         # Pruebas de modelos, validadores, formulario, avisos, push y widgets
 assets/branding/              # Logo, ícono de la app y lámina de marca
+assets/lottie/                # Animaciones: carga, éxito, error y vacío
 tool/generar_marca.py         # Dibuja el logo y los íconos a partir de una sola geometría
+tool/generar_lotties.py       # Genera las animaciones con los eslabones del logo
 firestore.rules               # Reglas de seguridad
 ```
 
@@ -102,6 +105,30 @@ python3 tool/generar_marca.py      # requiere pycairo
 dart run flutter_launcher_icons
 ```
 
+## Animaciones (Lottie)
+
+Son propias: usan los mismos eslabones del logo. El widget `AnimacionLottie` las muestra.
+
+| Animación | Cuándo aparece |
+|-----------|----------------|
+| `carga` | Mientras se cargan datos (`VistaCargando`) |
+| `exito` | Al quedar completado un favor; invita a valorar la experiencia |
+| `error` | Cuando algo falla (`VistaError`) |
+| `vacio` | Detrás del ícono de las listas sin resultados (`VistaVacia`) |
+
+Cambian de color con el tema claro u oscuro y se quedan quietas si el teléfono tiene desactivadas las
+animaciones. Para modificarlas, editar `tool/generar_lotties.py` y ejecutar:
+
+```bash
+python3 tool/generar_lotties.py    # no requiere instalar nada
+```
+
+## Precio de los favores
+
+Quien pide ayuda escribe un precio de 0 a 10,000 lempiras; 0 se muestra como “Gratis”. Aparece en la
+tarjeta y en el detalle, y en Explorar se puede ordenar por “Mejor precio”. Solo quien pidió el favor
+puede cambiarlo, y únicamente antes de elegir a un voluntario: lo controlan la app y `firestore.rules`.
+
 ## Modelo de datos (Firestore)
 
 Todo se guarda en la nube, en la base `(default)` de Cloud Firestore del proyecto `eslabon-favores-q4`.
@@ -113,7 +140,7 @@ paquetes oficiales de Firebase. Los endpoints REST equivalentes están en la sec
 ```
 usuarios/{uid}                      nombre, email, zona, creadoEn
 favores/{favorId}                   titulo, descripcion, categoria, zona, tiempoEstimadoMin,
-                                    estado, solicitanteId/Nombre, voluntarioId/Nombre,
+                                    precio, estado, solicitanteId/Nombre, voluntarioId/Nombre,
                                     postulantesIds[], confirmoSolicitante, confirmoVoluntario,
                                     valoroSolicitante, valoroVoluntario, ultimoCambioPor,
                                     creadoEn, actualizadoEn, completadoEn
@@ -127,7 +154,7 @@ valoraciones/{favorId}_{autorId}    favorId, favorTitulo, autorId, autorNombre,
 ## Tecnologías
 
 Flutter 3.47 y Dart 3.13, con estos paquetes: `firebase_core`, `firebase_auth`,
-`cloud_firestore`, `firebase_messaging`, `shared_preferences`, `flutter_local_notifications`, `intl` y
+`cloud_firestore`, `firebase_messaging`, `shared_preferences`, `flutter_local_notifications`, `lottie`, `intl` y
 `flutter_localizations`; `flutter_launcher_icons` solo en desarrollo, para generar los íconos.
 No se usa un gestor de estado externo; el estado se maneja con
 `setState`, `StreamBuilder` y `ValueListenableBuilder`.
@@ -187,8 +214,8 @@ Requisitos: Android con Google Play y permiso de notificaciones. Este envío no 
 flutter test
 ```
 
-Hay 33 pruebas: modelos, validaciones, el formulario, la lógica de avisos (qué notificación recibe cada
-persona), los temas y mensajes push, y varios widgets.
+Hay 39 pruebas: modelos, precio, validaciones, el formulario, la lógica de avisos (qué notificación recibe cada
+persona), los temas y mensajes push, las animaciones y varios widgets.
 
 Las notificaciones push se probaron además en un emulador Pixel 10 Pro XL (Android, con Google Play)
 con mensajes reales de Firebase: app abierta, en segundo plano y cerrada; envío a un dispositivo y a
@@ -200,6 +227,7 @@ los temas; apertura del favor al tocarlas; y que dejan de llegar al apagar los a
   o en segundo plano. Con la app cerrada solo llegan los mensajes enviados desde la consola de Firebase;
   para automatizarlos harían falta Cloud Functions, que requieren el plan de pago Blaze.
 - **Push solo en Android.** En web se usan las notificaciones locales del navegador; iOS no está configurado.
+- **Pagos.** El precio es informativo: la app no cobra ni transfiere dinero; se paga en persona.
 - **Chat.** No hay chat entre las personas; se coordinan fuera de la app.
 - **Cambiar de voluntario.** No se puede cambiar de voluntario después de elegirlo.
 
@@ -211,11 +239,12 @@ Se usó **Claude (Anthropic)**, a través de Claude Code, como asistente en esta
   con otra cuenta se volvía a abrir el favor de una notificación anterior.
 - **Paleta de colores y logo:** propuesta de los colores terracota, salvia y crema, y diseño del logo y de
   los íconos de la aplicación (`tool/generar_marca.py`).
-- **Código:** estructura inicial, primera versión del código de la app y módulo de notificaciones push.
+- **Animaciones:** diseño y código de las animaciones Lottie (`tool/generar_lotties.py`).
+- **Código:** estructura inicial, primera versión del código de la app módulo de notificaciones push y precio de los favores.
 - **Documentación:** redacción de este README y del informe.
 
 Decisiones del equipo: el nombre *Encarguitos*, pensado para el público hondureño; el uso de Firebase
-como servicio de datos; y la incorporación de notificaciones push. El equipo es responsable de revisar,
+como servicio de datos; y la incorporación de notificaciones push, animaciones y un precio por favor. El equipo es responsable de revisar,
 comprender y poder explicar todo el código entregado.
 
 ## Integrantes

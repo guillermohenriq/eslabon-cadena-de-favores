@@ -72,6 +72,7 @@ void main() {
       categoria: CategoriaFavor.tutorias,
       zona: 'Sur',
       tiempoEstimadoMin: 60,
+      precio: 200,
       estado: EstadoFavor.solicitado,
       solicitanteId: 'ana',
       solicitanteNombre: 'Ana López',
@@ -85,5 +86,6 @@ void main() {
     expect(find.text('Tú'), findsOneWidget);
     expect(find.text('2 voluntarios'), findsOneWidget);
     expect(find.text('1 h'), findsOneWidget);
+    expect(find.text('L 200'), findsOneWidget);
   });
 }

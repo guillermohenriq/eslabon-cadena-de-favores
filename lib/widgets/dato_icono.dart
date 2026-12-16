@@ -2,14 +2,23 @@ import 'package:flutter/material.dart';
 
 /// Pequeño dato con ícono, por ejemplo: 📍 Centro · ⏱ 30 min.
 class DatoIcono extends StatelessWidget {
-  const DatoIcono({super.key, required this.icono, required this.texto});
+  const DatoIcono({
+    super.key,
+    required this.icono,
+    required this.texto,
+    this.destacado = false,
+  });
 
   final IconData icono;
   final String texto;
 
+  /// Resalta el dato, por ejemplo el precio.
+  final bool destacado;
+
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    final esquema = Theme.of(context).colorScheme;
+    final color = destacado ? esquema.secondary : esquema.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -19,7 +28,11 @@ class DatoIcono extends StatelessWidget {
           child: Text(
             texto,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: color, fontSize: 13),
+            style: TextStyle(
+              color: color,
+              fontSize: 13,
+              fontWeight: destacado ? FontWeight.w800 : null,
+            ),
           ),
         ),
       ],
