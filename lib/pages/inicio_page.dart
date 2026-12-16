@@ -12,6 +12,7 @@ import '../services/preferencias_service.dart';
 import '../services/push_service.dart';
 import '../services/servicio_excepcion.dart';
 import '../services/usuario_service.dart';
+import '../widgets/icono_con_pendientes.dart';
 import '../widgets/logo_encarguitos.dart';
 import '../widgets/vista_estado.dart';
 import 'detalle_favor_page.dart';
@@ -46,18 +47,19 @@ class _InicioPageState extends State<InicioPage> {
 
   /// Favor tocado en una notificación antes de que cargara el perfil.
   String? _favorPendiente;
-  AvisosFavoresService? _avisos;
+
+  // Avisos en tiempo real sobre mis favores.
+  late final _avisos = AvisosFavoresService(
+    uid: widget.usuarioAuth.uid,
+    alAvisar: _mostrarAviso,
+  );
 
   @override
   void initState() {
     super.initState();
     _cargarPerfil();
 
-    // Avisos en tiempo real sobre mis favores.
-    _avisos = AvisosFavoresService(
-      uid: widget.usuarioAuth.uid,
-      alAvisar: _mostrarAviso,
-    )..iniciar();
+    _avisos.iniciar();
 
     // Al tocar una notificación se abre el favor correspondiente.
     _subToques = NotificacionService.instancia.favoresTocados.listen(
@@ -84,7 +86,7 @@ class _InicioPageState extends State<InicioPage> {
     _subToques?.cancel();
     _subToquesPush?.cancel();
     _subPush?.cancel();
-    _avisos?.detener();
+    _avisos.detener();
     super.dispose();
   }
 
@@ -177,7 +179,7 @@ class _InicioPageState extends State<InicioPage> {
 
     final paginas = [
       ExplorarPage(yo: yo),
-      MisFavoresPage(yo: yo),
+      MisFavoresPage(yo: yo, avisos: _avisos),
       PerfilPage(usuarioId: yo.id, yo: yo),
     ];
     // IndexedStack conserva el estado (filtros, scroll) al cambiar de pestaña.
@@ -192,6 +194,15 @@ class _InicioPageState extends State<InicioPage> {
       ),
       (Icons.person_outline_rounded, Icons.person_rounded, 'Perfil'),
     ];
+
+    // "Mis favores" lleva un contador con lo que espera una acción mía.
+    Widget iconoDe(IconData icono, String texto) => texto == 'Mis favores'
+        ? IconoConPendientes(
+            icono: icono,
+            pendientes: _avisos.pendientesPedidos,
+            otrosPendientes: _avisos.pendientesOfrecidos,
+          )
+        : Icon(icono);
 
     final ancho = MediaQuery.sizeOf(context).width;
     if (ancho >= 800) {
@@ -225,8 +236,8 @@ class _InicioPageState extends State<InicioPage> {
               destinations: [
                 for (final (icono, iconoActivo, texto) in destinos)
                   NavigationRailDestination(
-                    icon: Icon(icono),
-                    selectedIcon: Icon(iconoActivo),
+                    icon: iconoDe(icono, texto),
+                    selectedIcon: iconoDe(iconoActivo, texto),
                     label: Text(texto),
                   ),
               ],
@@ -253,8 +264,8 @@ class _InicioPageState extends State<InicioPage> {
         destinations: [
           for (final (icono, iconoActivo, texto) in destinos)
             NavigationDestination(
-              icon: Icon(icono),
-              selectedIcon: Icon(iconoActivo),
+              icon: iconoDe(icono, texto),
+              selectedIcon: iconoDe(iconoActivo, texto),
               label: texto,
             ),
         ],

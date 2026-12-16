@@ -162,7 +162,7 @@ class _DetalleFavorPageState extends State<DetalleFavorPage> {
     if (!completado) {
       mostrarMensaje(
         context,
-        'Confirmaste. Falta la confirmación de la otra persona.',
+        'Confirmaste. Falta que ${favor.nombreDeLaOtra(_uid)} confirme.',
       );
       return;
     }
@@ -171,12 +171,9 @@ class _DetalleFavorPageState extends State<DetalleFavorPage> {
   }
 
   Future<void> _valorar(Favor favor) async {
-    final nombreOtro = favor.esSolicitante(_uid)
-        ? favor.voluntarioNombre ?? 'el voluntario'
-        : favor.solicitanteNombre;
     final guardado = await mostrarHojaValoracion(
       context,
-      nombreValorado: nombreOtro,
+      nombreValorado: favor.nombreDeLaOtra(_uid),
       alEnviar: (estrellas, comentario) => _valoracionService.valorar(
         favorId: favor.id,
         autor: widget.yo,
@@ -485,16 +482,19 @@ class _DetalleFavorPageState extends State<DetalleFavorPage> {
         if (!favor.esParticipante(_uid)) {
           accion = _mensajeNoParticipante(favor);
         } else if (favor.yaConfirmo(_uid)) {
-          accion = const _Indicacion(
+          accion = _Indicacion(
             icono: Icons.hourglass_bottom_rounded,
-            texto: 'Confirmaste que terminó. Falta la confirmación de la otra persona.',
+            texto:
+                'Confirmaste que terminó. El favor se completará cuando ${favor.nombreDeLaOtra(_uid)} confirme desde su cuenta.',
           );
         } else {
           accion = Column(
             children: [
-              const _Indicacion(
+              _Indicacion(
                 icono: Icons.task_alt_rounded,
-                texto: 'Cuando el favor termine, confírmalo. Ambas personas deben hacerlo.',
+                texto: favor.faltaMiConfirmacion(_uid)
+                    ? '${favor.nombreDeLaOtra(_uid)} ya confirmó que terminó. Solo falta tu confirmación.'
+                    : 'Cuando el favor termine, confírmalo. Ambas personas deben hacerlo.',
               ),
               const SizedBox(height: 12),
               BotonCarga(

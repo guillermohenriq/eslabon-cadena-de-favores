@@ -100,6 +100,60 @@ void main() {
     });
   });
 
+  group('Favores que esperan una acción', () {
+    test('si una persona confirma, le toca a la otra', () {
+      final favor = favorDePrueba(
+        estado: EstadoFavor.enProceso,
+        voluntarioId: 'luis',
+        confirmoSolicitante: true,
+      );
+      expect(favor.faltaMiConfirmacion('luis'), isTrue);
+      expect(favor.esperaAccionDe('luis'), isTrue);
+      expect(favor.esperaAccionDe('ana'), isFalse);
+      expect(favor.esperaAccionDe('otro'), isFalse);
+      expect(favor.nombreDeLaOtra('luis'), 'Ana López');
+      expect(favor.nombreDeLaOtra('ana'), 'Luis Pérez');
+    });
+
+    test('también funciona si confirma primero quien ayuda', () {
+      final favor = favorDePrueba(
+        estado: EstadoFavor.enProceso,
+        voluntarioId: 'luis',
+        confirmoVoluntario: true,
+      );
+      expect(favor.faltaMiConfirmacion('ana'), isTrue);
+      expect(favor.faltaMiConfirmacion('luis'), isFalse);
+    });
+
+    test('no hay nada pendiente si nadie confirmó o ya se completó', () {
+      final enProceso = favorDePrueba(
+        estado: EstadoFavor.enProceso,
+        voluntarioId: 'luis',
+      );
+      final completado = favorDePrueba(
+        estado: EstadoFavor.completado,
+        voluntarioId: 'luis',
+        confirmoSolicitante: true,
+        confirmoVoluntario: true,
+      );
+      for (final uid in ['ana', 'luis']) {
+        expect(enProceso.esperaAccionDe(uid), isFalse);
+        expect(completado.esperaAccionDe(uid), isFalse);
+      }
+    });
+
+    test('quien pidió debe elegir y quien fue elegido debe comenzar', () {
+      expect(favorDePrueba().esperaAccionDe('ana'), isTrue);
+      expect(favorDePrueba().esperaAccionDe('luis'), isFalse);
+      final aceptado = favorDePrueba(
+        estado: EstadoFavor.aceptado,
+        voluntarioId: 'luis',
+      );
+      expect(aceptado.esperaAccionDe('luis'), isTrue);
+      expect(aceptado.esperaAccionDe('ana'), isFalse);
+    });
+  });
+
   group('EstadoFavor', () {
     test('solo acepta voluntarios y ediciones mientras está solicitado', () {
       expect(EstadoFavor.solicitado.aceptaVoluntarios, isTrue);

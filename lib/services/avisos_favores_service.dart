@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../models/aviso.dart';
 import '../models/estado_favor.dart';
 import '../models/favor.dart';
@@ -23,11 +25,16 @@ class AvisosFavoresService {
   final void Function(Aviso aviso) alAvisar;
   final FavorService _favorService;
 
+  /// Cuántos favores esperan una acción mía. Incluye lo que pasó mientras
+  /// la sesión estaba cerrada, cuando no se pudo mostrar un aviso.
+  final ValueNotifier<int> pendientesPedidos = ValueNotifier(0);
+  final ValueNotifier<int> pendientesOfrecidos = ValueNotifier(0);
+
   final List<StreamSubscription<List<Favor>>> _suscripciones = [];
 
   void iniciar() {
-    _vigilar(_favorService.escucharSolicitadosPor(uid));
-    _vigilar(_favorService.escucharPostulacionesDe(uid));
+    _vigilar(_favorService.escucharSolicitadosPor(uid), pendientesPedidos);
+    _vigilar(_favorService.escucharPostulacionesDe(uid), pendientesOfrecidos);
   }
 
   void detener() {
@@ -37,10 +44,11 @@ class AvisosFavoresService {
     _suscripciones.clear();
   }
 
-  void _vigilar(Stream<List<Favor>> favores) {
+  void _vigilar(Stream<List<Favor>> favores, ValueNotifier<int> pendientes) {
     Map<String, Favor>? anteriores;
     final suscripcion = favores.listen(
       (lista) {
+        pendientes.value = lista.where((f) => f.esperaAccionDe(uid)).length;
         final previos = anteriores;
         anteriores = {for (final f in lista) f.id: f};
         // La primera lectura es el estado inicial: no se avisa nada.

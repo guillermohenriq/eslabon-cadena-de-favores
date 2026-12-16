@@ -7,6 +7,7 @@ import 'package:proyecto_final/theme/app_theme.dart';
 import 'package:proyecto_final/widgets/chip_estado.dart';
 import 'package:proyecto_final/widgets/estrellas.dart';
 import 'package:proyecto_final/widgets/linea_estados.dart';
+import 'package:proyecto_final/widgets/icono_con_pendientes.dart';
 import 'package:proyecto_final/widgets/tarjeta_favor.dart';
 import 'package:proyecto_final/widgets/vista_estado.dart';
 
@@ -60,6 +61,29 @@ void main() {
     );
     await tester.tap(find.byTooltip('4 estrellas'));
     expect(valor, 4);
+  });
+
+  testWidgets('el contador suma los pendientes y se oculta en cero', (
+    tester,
+  ) async {
+    final pedidos = ValueNotifier(0);
+    final ofrecidos = ValueNotifier(1);
+    await tester.pumpWidget(
+      envolver(
+        IconoConPendientes(
+          icono: Icons.handshake_outlined,
+          pendientes: pedidos,
+          otrosPendientes: ofrecidos,
+        ),
+      ),
+    );
+    expect(find.text('1'), findsOneWidget);
+    pedidos.value = 2;
+    await tester.pump();
+    expect(find.text('3'), findsOneWidget);
+    pedidos.value = ofrecidos.value = 0;
+    await tester.pump();
+    expect(find.text('0'), findsNothing);
   });
 
   testWidgets('TarjetaFavor muestra "Tú" en los favores propios', (

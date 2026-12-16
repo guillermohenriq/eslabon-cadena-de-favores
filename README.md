@@ -36,7 +36,8 @@ ambas personas confirman que el favor se realizó y se valoran mutuamente.
 - **Precio acordado desde el inicio.** Quien pide el favor indica cuánto ofrece en lempiras, o que es gratis.
 - **Reputación con insignias.** Primer eslabón, Mano amiga, Pilar del barrio y Cinco estrellas.
 - **Ofertas con contexto.** El solicitante elige viendo las estrellas y los favores realizados de cada voluntario.
-- **Avisos en tiempo real.** Cada aviso le dice a la persona qué le toca hacer.
+- **Avisos en tiempo real.** Cada aviso le dice a la persona qué le toca hacer. “Mis favores” lleva un contador
+  con los favores que esperan una acción suya, aunque no tuviera la sesión abierta cuando ocurrió.
 - **Mensajes a la comunidad por zona.** Desde Firebase se puede avisar a todas las personas o solo a
   las de una zona, incluso con la app cerrada.
 
@@ -214,7 +215,7 @@ Requisitos: Android con Google Play y permiso de notificaciones. Este envío no 
 flutter test
 ```
 
-Hay 39 pruebas: modelos, precio, validaciones, el formulario, la lógica de avisos (qué notificación recibe cada
+Hay 44 pruebas: modelos, precio, validaciones, el formulario, la lógica de avisos (qué notificación recibe cada
 persona), los temas y mensajes push, las animaciones y varios widgets.
 
 Las notificaciones push se probaron además en un emulador Pixel 10 Pro XL (Android, con Google Play)

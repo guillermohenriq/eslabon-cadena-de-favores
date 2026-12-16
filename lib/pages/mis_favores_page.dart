@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../models/estado_favor.dart';
 import '../models/favor.dart';
 import '../models/usuario.dart';
+import '../services/avisos_favores_service.dart';
 import '../services/favor_service.dart';
 import '../services/servicio_excepcion.dart';
 import '../widgets/contenedor_adaptable.dart';
+import '../widgets/icono_con_pendientes.dart';
 import '../widgets/tarjeta_favor.dart';
 import '../widgets/vista_estado.dart';
 import 'detalle_favor_page.dart';
@@ -13,9 +15,12 @@ import 'detalle_favor_page.dart';
 /// Pantalla 3: favores que pedí y favores en los que me ofrecí.
 /// Cada tarjeta indica qué acción falta (elegir, confirmar, valorar...).
 class MisFavoresPage extends StatefulWidget {
-  const MisFavoresPage({super.key, required this.yo});
+  const MisFavoresPage({super.key, required this.yo, required this.avisos});
 
   final Usuario yo;
+
+  /// Da el número de favores pendientes de cada pestaña.
+  final AvisosFavoresService avisos;
 
   @override
   State<MisFavoresPage> createState() => _MisFavoresPageState();
@@ -56,9 +61,12 @@ class _MisFavoresPageState extends State<MisFavoresPage> {
         return 'Eligieron a otra persona';
       case EstadoFavor.enProceso:
         if (!favor.esParticipante(uid)) return 'Eligieron a otra persona';
-        return favor.yaConfirmo(uid)
-            ? 'Esperando la confirmación de la otra persona'
-            : 'Confirma cuando termine';
+        final otra = favor.nombreDeLaOtra(uid);
+        if (favor.yaConfirmo(uid)) return 'Falta que $otra confirme';
+        if (favor.faltaMiConfirmacion(uid)) {
+          return '$otra ya confirmó. ¡Falta tu confirmación!';
+        }
+        return 'Confirma cuando termine';
       case EstadoFavor.completado:
         if (!favor.esParticipante(uid)) return null;
         return favor.yaValoro(uid) ? null : 'Falta tu valoración';
@@ -80,10 +88,22 @@ class _MisFavoresPageState extends State<MisFavoresPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Mis favores'),
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.campaign_outlined), text: 'Pedí ayuda'),
-              Tab(icon: Icon(Icons.handshake_outlined), text: 'Me ofrecí'),
+              Tab(
+                icon: IconoConPendientes(
+                  pendientes: widget.avisos.pendientesPedidos,
+                  icono: Icons.campaign_outlined,
+                ),
+                text: 'Pedí ayuda',
+              ),
+              Tab(
+                icon: IconoConPendientes(
+                  pendientes: widget.avisos.pendientesOfrecidos,
+                  icono: Icons.handshake_outlined,
+                ),
+                text: 'Me ofrecí',
+              ),
             ],
           ),
         ),

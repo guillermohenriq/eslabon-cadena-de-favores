@@ -80,6 +80,29 @@ class Favor {
     return false;
   }
 
+  /// Nombre de la otra persona del favor (quien pidió o quien ayuda).
+  String nombreDeLaOtra(String uid) => esSolicitante(uid)
+      ? voluntarioNombre ?? 'el voluntario'
+      : solicitanteNombre;
+
+  /// La otra persona ya confirmó que terminó y solo falta [uid].
+  bool faltaMiConfirmacion(String uid) =>
+      estado == EstadoFavor.enProceso &&
+      esParticipante(uid) &&
+      !yaConfirmo(uid) &&
+      (confirmoSolicitante || confirmoVoluntario);
+
+  /// ¿La otra persona está esperando algo de [uid]?
+  /// Se usa para el contador de "Mis favores".
+  bool esperaAccionDe(String uid) {
+    return switch (estado) {
+      EstadoFavor.solicitado => esSolicitante(uid) && postulantesIds.isNotEmpty,
+      EstadoFavor.aceptado => esVoluntario(uid),
+      EstadoFavor.enProceso => faltaMiConfirmacion(uid),
+      EstadoFavor.completado => false,
+    };
+  }
+
   /// ¿Esta persona ya valoró la experiencia?
   bool yaValoro(String uid) {
     if (esSolicitante(uid)) return valoroSolicitante;
