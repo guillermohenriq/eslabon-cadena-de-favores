@@ -9,7 +9,7 @@ import '../utils/validadores.dart';
 import '../widgets/boton_carga.dart';
 import '../widgets/campo_texto.dart';
 import '../widgets/dialogos.dart';
-import '../widgets/logo_eslabon.dart';
+import '../widgets/logo_encarguitos.dart';
 
 /// Pantalla 1: iniciar sesión o crear una cuenta.
 class AuthPage extends StatefulWidget {
@@ -133,7 +133,9 @@ class _AuthPageState extends State<AuthPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!esAncha) ...[
-                  const Center(child: LogoEslabon(tamano: 64, conNombre: true)),
+                  const Center(
+                    child: LogoEncarguitos(tamano: 64, conNombre: true),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Cada favor suma un eslabón a tu comunidad.',

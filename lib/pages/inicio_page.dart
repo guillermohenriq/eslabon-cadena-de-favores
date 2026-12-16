@@ -9,9 +9,10 @@ import '../models/usuario.dart';
 import '../services/avisos_favores_service.dart';
 import '../services/notificacion_service.dart';
 import '../services/preferencias_service.dart';
+import '../services/push_service.dart';
 import '../services/servicio_excepcion.dart';
 import '../services/usuario_service.dart';
-import '../widgets/logo_eslabon.dart';
+import '../widgets/logo_encarguitos.dart';
 import '../widgets/vista_estado.dart';
 import 'detalle_favor_page.dart';
 import 'explorar_page.dart';
@@ -40,6 +41,11 @@ class _InicioPageState extends State<InicioPage> {
 
   StreamSubscription<Usuario?>? _subPerfil;
   StreamSubscription<String>? _subToques;
+  StreamSubscription<String>? _subToquesPush;
+  StreamSubscription<Aviso>? _subPush;
+
+  /// Favor tocado en una notificación antes de que cargara el perfil.
+  String? _favorPendiente;
   AvisosFavoresService? _avisos;
 
   @override
@@ -58,6 +64,14 @@ class _InicioPageState extends State<InicioPage> {
       _abrirFavor,
     );
 
+    // Mensajes enviados desde Firebase (push).
+    final push = PushService.instancia;
+    _subPush = push.recibidosConAppAbierta.listen(_mostrarAviso);
+    _subToquesPush = push.favoresTocados.listen(_abrirFavor);
+    push.favorInicial().then((favorId) {
+      if (favorId != null) _abrirFavor(favorId);
+    });
+
     // En web el permiso solo puede pedirse tras un toque (se hace en Perfil).
     if (!kIsWeb && PreferenciasService.instancia.notificacionesActivas) {
       NotificacionService.instancia.solicitarPermiso();
@@ -68,6 +82,8 @@ class _InicioPageState extends State<InicioPage> {
   void dispose() {
     _subPerfil?.cancel();
     _subToques?.cancel();
+    _subToquesPush?.cancel();
+    _subPush?.cancel();
     _avisos?.detener();
     super.dispose();
   }
@@ -80,13 +96,26 @@ class _InicioPageState extends State<InicioPage> {
       _subPerfil = _usuarioService
           .escucharUsuario(widget.usuarioAuth.uid)
           .listen(
-            (usuario) => setState(() => _yo = usuario),
+            _alCambiarPerfil,
             onError: (Object e) =>
                 setState(() => _error = ServicioExcepcion.desde(e).mensaje),
           );
     } on ServicioExcepcion catch (e) {
       if (mounted) setState(() => _error = e.mensaje);
     }
+  }
+
+  void _alCambiarPerfil(Usuario? usuario) {
+    final cambioZona = usuario?.zona != _yo?.zona;
+    setState(() => _yo = usuario);
+    if (usuario == null) return;
+
+    // La zona decide qué mensajes push recibe este dispositivo.
+    if (cambioZona && PreferenciasService.instancia.notificacionesActivas) {
+      PushService.instancia.activar(usuario.zona);
+    }
+    final pendiente = _favorPendiente;
+    if (pendiente != null) _abrirFavor(pendiente);
   }
 
   Future<void> _mostrarAviso(Aviso aviso) async {
@@ -100,18 +129,24 @@ class _InicioPageState extends State<InicioPage> {
           SnackBar(
             content: Text('${aviso.titulo}: ${aviso.cuerpo}'),
             duration: const Duration(seconds: 6),
-            action: SnackBarAction(
-              label: 'Ver',
-              onPressed: () => _abrirFavor(aviso.favorId),
-            ),
+            // Un mensaje general de la comunidad no tiene favor que abrir.
+            action: aviso.favorId.isEmpty
+                ? null
+                : SnackBarAction(
+                    label: 'Ver',
+                    onPressed: () => _abrirFavor(aviso.favorId),
+                  ),
           ),
         );
     }
   }
 
   void _abrirFavor(String favorId) {
+    if (!mounted) return;
     final yo = _yo;
-    if (yo == null || !mounted) return;
+    // Si el perfil aún no carga, se abre en cuanto esté listo.
+    _favorPendiente = yo == null ? favorId : null;
+    if (yo == null) return;
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => DetalleFavorPage(favorId: favorId, yo: yo),
@@ -171,7 +206,7 @@ class _InicioPageState extends State<InicioPage> {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Column(
                   children: [
-                    LogoEslabon(tamano: 40, conNombre: ancho >= 1200),
+                    LogoEncarguitos(tamano: 40, conNombre: ancho >= 1200),
                     const SizedBox(height: 24),
                     ancho >= 1200
                         ? FloatingActionButton.extended(

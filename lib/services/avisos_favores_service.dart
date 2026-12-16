@@ -10,7 +10,8 @@ import 'favor_service.dart';
 /// (alguien se ofrece, te eligen, piden confirmar, se completa...).
 ///
 /// Nota: funciona mientras la app está abierta o en segundo plano.
-/// Avisos con la app cerrada requerirían Cloud Functions + FCM.
+/// Con la app cerrada solo llegan los push enviados desde la consola de
+/// Firebase (ver PushService); automatizarlos requeriría Cloud Functions.
 class AvisosFavoresService {
   AvisosFavoresService({
     required this.uid,

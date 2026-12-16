@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 import 'pages/auth_gate.dart';
 import 'services/notificacion_service.dart';
 import 'services/preferencias_service.dart';
+import 'services/push_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/vista_estado.dart';
 
@@ -22,17 +23,18 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    PushService.instancia.inicializar();
   } catch (e) {
     errorFirebase = 'No se pudo conectar con Firebase.\n$e';
   }
 
   await NotificacionService.instancia.inicializar();
 
-  runApp(EslabonApp(errorFirebase: errorFirebase));
+  runApp(EncarguitosApp(errorFirebase: errorFirebase));
 }
 
-class EslabonApp extends StatelessWidget {
-  const EslabonApp({super.key, this.errorFirebase});
+class EncarguitosApp extends StatelessWidget {
+  const EncarguitosApp({super.key, this.errorFirebase});
 
   final String? errorFirebase;
 
@@ -43,7 +45,7 @@ class EslabonApp extends StatelessWidget {
       valueListenable: PreferenciasService.instancia.modoTema,
       builder: (context, modoTema, _) {
         return MaterialApp(
-          title: 'Eslabón',
+          title: 'Encarguitos',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.claro(),
           darkTheme: AppTheme.oscuro(),

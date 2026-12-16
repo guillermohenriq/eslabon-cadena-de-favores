@@ -17,6 +17,15 @@ class NotificacionService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
+  /// Canal de Android. Los push de Firebase usan el mismo: su id también
+  /// está en AndroidManifest.xml.
+  static const _canal = AndroidNotificationChannel(
+    'actividad_favores',
+    'Actividad de favores',
+    description: 'Avisos sobre voluntarios, cambios de estado y valoraciones.',
+    importance: Importance.high,
+  );
+
   bool _inicializado = false;
   bool _permitido = false;
   int _siguienteId = 0;
@@ -55,6 +64,14 @@ class NotificacionService {
           if (favorId != null && favorId.isNotEmpty) _toques.add(favorId);
         },
       );
+      if (!kIsWeb) {
+        // Se crea desde el inicio para que exista cuando llegue un push.
+        await _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.createNotificationChannel(_canal);
+      }
       _inicializado = true;
       if (kIsWeb) {
         _permitido =
@@ -112,17 +129,16 @@ class NotificacionService {
         title: aviso.titulo,
         body: aviso.cuerpo,
         payload: aviso.favorId,
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            'actividad_favores',
-            'Actividad de favores',
-            channelDescription:
-                'Avisos sobre voluntarios, cambios de estado y valoraciones.',
-            importance: Importance.high,
+            _canal.id,
+            _canal.name,
+            channelDescription: _canal.description,
+            importance: _canal.importance,
             priority: Priority.high,
           ),
-          iOS: DarwinNotificationDetails(),
-          macOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
+          macOS: const DarwinNotificationDetails(),
         ),
       );
       return true;

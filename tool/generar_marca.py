@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera los archivos de la marca Eslabón a partir de una sola geometría.
+"""Genera los archivos de la marca Encarguitos a partir de una sola geometría.
 
 Uso, desde la carpeta proyecto_final/:
     python3 tool/generar_marca.py
@@ -116,7 +116,7 @@ def _guardar(nombre, lado, escala, color_a, color_b, fondo=None):
 
 def main():
     SALIDA.mkdir(parents=True, exist_ok=True)
-    print('Generando la marca Eslabón:')
+    print('Generando la marca Encarguitos:')
 
     # Ícono principal (iOS, web, Windows, macOS y Android antiguo):
     # fondo crema y la marca ocupando ~66% del ancho (así también cabe

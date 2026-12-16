@@ -15,6 +15,7 @@ class PreferenciasService {
 
   static const _claveModoTema = 'modo_tema';
   static const _claveNotificaciones = 'notificaciones_activas';
+  static const _claveTemaZona = 'tema_zona_push';
   static const _claveZonaFiltro = 'filtro_zona';
   static const _claveCategoriaFiltro = 'filtro_categoria';
   static const _claveUltimoEmail = 'ultimo_email';
@@ -52,6 +53,15 @@ class PreferenciasService {
 
   Future<void> cambiarNotificaciones(bool activas) async {
     await _prefs?.setBool(_claveNotificaciones, activas);
+  }
+
+  /// Tema de Firebase al que está suscrito este dispositivo por su zona.
+  String? get temaZona => _prefs?.getString(_claveTemaZona);
+
+  Future<void> guardarTemaZona(String? tema) async {
+    tema == null
+        ? await _prefs?.remove(_claveTemaZona)
+        : await _prefs?.setString(_claveTemaZona, tema);
   }
 
   // ---------- Filtros de la pantalla Explorar ----------

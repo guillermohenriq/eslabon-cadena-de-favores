@@ -11,12 +11,8 @@ abstract final class RecursosMarca {
 ///
 /// Usa la versión con colores claros cuando el tema es oscuro, para que
 /// se lea bien sobre el fondo.
-class LogoEslabon extends StatelessWidget {
-  const LogoEslabon({
-    super.key,
-    this.tamano = 48,
-    this.conNombre = false,
-  });
+class LogoEncarguitos extends StatelessWidget {
+  const LogoEncarguitos({super.key, this.tamano = 48, this.conNombre = false});
 
   final double tamano;
   final bool conNombre;
@@ -31,7 +27,7 @@ class LogoEslabon extends StatelessWidget {
       height: tamano,
       filterQuality: FilterQuality.medium,
       // Si va junto al nombre, el texto ya lo describe.
-      semanticLabel: conNombre ? null : 'Eslabón',
+      semanticLabel: conNombre ? null : 'Encarguitos',
       excludeFromSemantics: conNombre,
     );
     if (!conNombre) return logo;
@@ -41,7 +37,7 @@ class LogoEslabon extends StatelessWidget {
         logo,
         SizedBox(width: tamano * .25),
         Text(
-          'Eslabón',
+          'Encarguitos',
           style: tema.textTheme.headlineMedium?.copyWith(
             fontSize: tamano * .6,
             color: tema.colorScheme.onSurface,
@@ -67,7 +63,7 @@ class IconoApp extends StatelessWidget {
         width: tamano,
         height: tamano,
         filterQuality: FilterQuality.medium,
-        semanticLabel: 'Ícono de Eslabón',
+        semanticLabel: 'Ícono de Encarguitos',
       ),
     );
   }

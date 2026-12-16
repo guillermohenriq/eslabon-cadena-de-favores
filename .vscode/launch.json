@@ -2,13 +2,13 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Eslabón (debug)",
+      "name": "Encarguitos (debug)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart"
     },
     {
-      "name": "Eslabón (release)",
+      "name": "Encarguitos (release)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",

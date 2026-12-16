@@ -25,7 +25,7 @@ class _AuthGateState extends State<AuthGate> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: VistaCargando(mensaje: 'Abriendo Eslabón...'),
+            body: VistaCargando(mensaje: 'Abriendo Encarguitos...'),
           );
         }
         final usuario = snapshot.data;

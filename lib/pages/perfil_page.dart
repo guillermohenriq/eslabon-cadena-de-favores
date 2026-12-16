@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/favor.dart';
 import '../models/reputacion.dart';
@@ -10,6 +11,7 @@ import '../services/auth_service.dart';
 import '../services/favor_service.dart';
 import '../services/notificacion_service.dart';
 import '../services/preferencias_service.dart';
+import '../services/push_service.dart';
 import '../services/servicio_excepcion.dart';
 import '../services/usuario_service.dart';
 import '../services/valoracion_service.dart';
@@ -88,6 +90,16 @@ class _PerfilPageState extends State<PerfilPage> {
     }
     await _prefs.cambiarNotificaciones(activar);
     if (mounted) setState(() {});
+    // Los push de Firebase siguen el mismo interruptor.
+    activar
+        ? await PushService.instancia.activar(widget.yo.zona)
+        : await PushService.instancia.desactivar();
+  }
+
+  /// El código se pega en la consola de Firebase para enviar una prueba.
+  Future<void> _copiarIdDispositivo(String id) async {
+    await Clipboard.setData(ClipboardData(text: id));
+    if (mounted) mostrarMensaje(context, 'Código copiado.');
   }
 
   Future<void> _cerrarSesion() async {
@@ -97,7 +109,13 @@ class _PerfilPageState extends State<PerfilPage> {
       mensaje: 'Dejarás de recibir avisos de tus favores en este dispositivo.',
       textoConfirmar: 'Cerrar sesión',
     );
-    if (ok) await AuthService().cerrarSesion();
+    if (!ok) return;
+    // Con un límite de tiempo: sin internet también se puede salir.
+    await PushService.instancia.desactivar().timeout(
+      const Duration(seconds: 4),
+      onTimeout: () {},
+    );
+    await AuthService().cerrarSesion();
   }
 
   void _abrirFavor(Favor favor) {
@@ -375,6 +393,22 @@ class _PerfilPageState extends State<PerfilPage> {
               ),
               value: _prefs.notificacionesActivas,
               onChanged: _cambiarAvisos,
+            ),
+            // Solo aparece si el dispositivo está registrado en Firebase.
+            ValueListenableBuilder<String?>(
+              valueListenable: PushService.instancia.idDispositivo,
+              builder: (context, id, _) => id == null
+                  ? const SizedBox.shrink()
+                  : ListTile(
+                      leading: const Icon(Icons.phonelink_ring_outlined),
+                      title: const Text('Código del dispositivo'),
+                      subtitle: const Text(
+                        'Cópialo para enviar una notificación de prueba '
+                        'desde Firebase.',
+                      ),
+                      trailing: const Icon(Icons.copy_rounded),
+                      onTap: () => _copiarIdDispositivo(id),
+                    ),
             ),
             const Divider(height: 1),
             ListTile(

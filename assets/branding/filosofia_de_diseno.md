@@ -1,6 +1,6 @@
 # Vínculo Mínimo
 
-*Filosofía visual de la marca Eslabón.*
+*Filosofía visual de la marca Encarguitos.*
 
 **Vínculo Mínimo** sostiene que una unión se entiende mejor cuando se reduce a su gesto más
 esencial: dos formas que no se fusionan, se sostienen. No hay ornamento que explique el

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/estado_favor.dart';
 
-/// Identidad visual de Eslabón: tonos cálidos (terracota y crema)
+/// Identidad visual de Encarguitos: tonos cálidos (terracota y crema)
 /// con verde salvia como acento.
 class AppTheme {
   AppTheme._();
