@@ -1,4 +1,4 @@
-# Eslabón — Cadena de Favores
+# Encarguitos — Cadena de Favores
 
 > *Cada favor suma un eslabón a tu comunidad.*
 
@@ -14,7 +14,7 @@ ambas personas confirman que el favor se realizó y se valoran mutuamente.
 
 - **Problema:** pedir ayuda a vecinos o compañeros depende hoy de grupos de chat
   desordenados, donde las solicitudes se pierden y no hay forma de saber quién es confiable.
-- **Usuarios:** vecinos de una colonia o estudiantes de un campus que necesitan ayuda
+- **Usuarios:** vecinos de una colonia o estudiantes de un campus en Honduras que necesitan ayuda
   puntual (mandados, tutorías, mascotas, reparaciones…) o que quieren ofrecer su tiempo.
 
 ## Funciones (requisitos del docente)
@@ -36,6 +36,8 @@ ambas personas confirman que el favor se realizó y se valoran mutuamente.
 - **Reputación con insignias.** Primer eslabón, Mano amiga, Pilar del barrio y Cinco estrellas.
 - **Ofertas con contexto.** El solicitante elige viendo las estrellas y los favores realizados de cada voluntario.
 - **Avisos en tiempo real.** Cada aviso le dice a la persona qué le toca hacer.
+- **Mensajes a la comunidad por zona.** Desde Firebase se puede avisar a todas las personas o solo a
+  las de una zona, incluso con la app cerrada.
 
 ## Evidencias técnicas
 
@@ -46,6 +48,7 @@ ambas personas confirman que el favor se realizó y se valoran mutuamente.
 | CRUD | Favor: crear, consultar (tiempo real), editar y eliminar (mientras está *solicitado*) |
 | SharedPreferences | Tema claro/oscuro, avisos activados, filtros de zona y categoría, último correo (`PreferenciasService`) |
 | Notificaciones locales | `flutter_local_notifications`: nuevo voluntario, te eligieron, falta confirmar, favor completado (`AvisosFavoresService` + `NotificacionService`) |
+| Notificaciones push | `firebase_messaging` (Firebase Cloud Messaging): mensajes enviados desde la consola de Firebase, por tema o a un dispositivo (`PushService`) |
 | Estados de UI | `VistaCargando`, `VistaVacia`, `VistaError`, `BotonCarga`, SnackBars de éxito/error |
 | Validaciones | `Validadores` + formularios con `autovalidateMode` |
 | Concurrencia | Transacciones de Firestore para ofrecerse, elegir, confirmar y valorar |
@@ -69,11 +72,11 @@ lib/
 ├── firebase_options.dart     # Generado por `flutterfire configure`
 ├── models/                   # Favor, Usuario, Oferta, Valoracion, Reputacion, enums
 ├── pages/                    # Las 6 pantallas + AuthGate
-├── services/                 # Firebase, SharedPreferences y notificaciones
+├── services/                 # Firebase, SharedPreferences, avisos locales y push
 ├── widgets/                  # Componentes reutilizables
 ├── theme/app_theme.dart      # Identidad visual (terracota, salvia y crema)
 └── utils/                    # Validadores y formato de fechas
-test/                         # Pruebas de modelos, validadores, avisos y widgets
+test/                         # Pruebas de modelos, validadores, formulario, avisos, push y widgets
 assets/branding/              # Logo, ícono de la app y lámina de marca
 tool/generar_marca.py         # Dibuja el logo y los íconos a partir de una sola geometría
 firestore.rules               # Reglas de seguridad
@@ -86,7 +89,7 @@ Cada eslabón pasa por encima del otro en uno de los cruces, como en una cadena 
 La geometría completa está en `tool/generar_marca.py`, y `assets/branding/lamina_de_marca.png`
 muestra cómo se construye.
 
-- **Dentro de la app:** el widget `LogoEslabon` usa `logo_claro.png` u `logo_oscuro.png`
+- **Dentro de la app:** el widget `LogoEncarguitos` usa `logo_claro.png` u `logo_oscuro.png`
   según el tema; `IconoApp` muestra el ícono en el panel de bienvenida.
 - **Ícono de la app:** Android (ícono adaptable y temático en Android 13+), iOS, web
   (favicon y "maskable"), Windows y macOS. Los genera `flutter_launcher_icons`, con la
@@ -100,6 +103,12 @@ dart run flutter_launcher_icons
 ```
 
 ## Modelo de datos (Firestore)
+
+Todo se guarda en la nube, en la base `(default)` de Cloud Firestore del proyecto `eslabon-favores-q4`.
+Los favores de todas las cuentas están en la colección `favores`; `solicitanteId`, `postulantesIds` y
+`voluntarioId` guardan el uid de Firebase Auth de cada persona. La app no tiene un servidor propio: usa los
+paquetes oficiales de Firebase. Los endpoints REST equivalentes están en la sección 5.4 de
+`Informe_Encarguitos.docx`.
 
 ```
 usuarios/{uid}                      nombre, email, zona, creadoEn
@@ -118,7 +127,7 @@ valoraciones/{favorId}_{autorId}    favorId, favorTitulo, autorId, autorNombre,
 ## Tecnologías
 
 Flutter 3.47 y Dart 3.13, con estos paquetes: `firebase_core`, `firebase_auth`,
-`cloud_firestore`, `shared_preferences`, `flutter_local_notifications`, `intl` y
+`cloud_firestore`, `firebase_messaging`, `shared_preferences`, `flutter_local_notifications`, `intl` y
 `flutter_localizations`; `flutter_launcher_icons` solo en desarrollo, para generar los íconos.
 No se usa un gestor de estado externo; el estado se maneja con
 `setState`, `StreamBuilder` y `ValueListenableBuilder`.
@@ -132,13 +141,45 @@ No se usa un gestor de estado externo; el estado se maneja con
    - activar **Authentication → Correo/contraseña**;
    - crear la base de datos de **Cloud Firestore**.
 5. Publicar las reglas: `firebase deploy --only firestore:rules`.
-
-> Proyecto de Firebase del equipo: `eslabon-favores-q4`. Ya tiene Auth (correo y contraseña),
-> Firestore (`nam5`) y las reglas publicadas. Las cuentas de prueba están en `CUENTAS_PRUEBA.md`.
 6. Ejecutar la app:
    - Android: `flutter run`
    - Web/escritorio: `flutter run -d chrome`
 7. Generar el APK: `flutter build apk --release`. El archivo queda en `build/app/outputs/flutter-apk/app-release.apk`.
+
+> Proyecto de Firebase del equipo: `eslabon-favores-q4`. Ya tiene Auth (correo y contraseña),
+> Firestore (`nam5`) y las reglas publicadas, así que para ejecutar la app basta con los pasos 1 y 6.
+> Las cuentas de prueba están en `CUENTAS_PRUEBA.md`.
+
+## Notificaciones push con Firebase
+
+La app usa dos tipos de notificaciones, que comparten el canal de Android “Actividad de favores”
+y el interruptor *Perfil → Avisos de actividad*:
+
+| | Locales | Push (Firebase Cloud Messaging) |
+|---|---|---|
+| Quién las genera | La propia app, al detectar un cambio en Firestore | El equipo, desde la consola de Firebase |
+| ¿Llegan con la app cerrada? | No | Sí |
+| Para qué | “Te eligieron”, “Confirma el favor”… | Avisos a la comunidad, a una zona o sobre un favor |
+| Código | `AvisosFavoresService`, `NotificacionService` | `PushService` |
+
+Al iniciar sesión, el dispositivo se registra y se suscribe a dos temas: `comunidad` y el de su zona
+(`zona_centro`, `zona_norte`, `zona_sur`, `zona_este`, `zona_oeste` o `zona_campus_universitario`).
+Si la persona cambia de zona, cambia de tema. Al apagar los avisos o cerrar sesión deja de recibirlos.
+
+**Enviar una notificación:**
+
+1. Abrir la [consola de Firebase](https://console.firebase.google.com/project/eslabon-favores-q4/messaging)
+   → **Messaging** → crear una campaña de **notificaciones**.
+2. Escribir el título y el texto.
+3. Elegir el destino:
+   - **Un teléfono (prueba):** en la app, *Perfil → Código del dispositivo* copia el código. Pegarlo
+     en **Enviar mensaje de prueba**.
+   - **Un tema:** `comunidad` o `zona_…`. Un tema nuevo puede tardar en aparecer en la lista.
+   - **Todas las personas:** segmentar por la app de Android `com.eslabon.app`.
+4. Opcional: en los datos personalizados, agregar la clave `favorId` con el id de un favor. Al tocar
+   la notificación se abre ese favor.
+
+Requisitos: Android con Google Play y permiso de notificaciones. Este envío no necesita el plan de pago.
 
 ## Pruebas
 
@@ -146,25 +187,41 @@ No se usa un gestor de estado externo; el estado se maneja con
 flutter test
 ```
 
-Hay 28 pruebas: modelos, validaciones, la lógica de avisos (qué notificación recibe cada
-persona) y varios widgets.
+Hay 33 pruebas: modelos, validaciones, el formulario, la lógica de avisos (qué notificación recibe cada
+persona), los temas y mensajes push, y varios widgets.
+
+Las notificaciones push se probaron además en un emulador Pixel 10 Pro XL (Android, con Google Play)
+con mensajes reales de Firebase: app abierta, en segundo plano y cerrada; envío a un dispositivo y a
+los temas; apertura del favor al tocarlas; y que dejan de llegar al apagar los avisos o cerrar sesión.
 
 ## Limitaciones conocidas (fuera del alcance)
 
-- **Avisos con la app cerrada.** Los avisos funcionan con la app abierta o en segundo plano.
-  Para recibirlos con la app cerrada harían falta Cloud Functions y FCM, que requieren el plan de pago Blaze.
+- **Push automáticos.** Los avisos automáticos (por ejemplo, “te eligieron”) funcionan con la app abierta
+  o en segundo plano. Con la app cerrada solo llegan los mensajes enviados desde la consola de Firebase;
+  para automatizarlos harían falta Cloud Functions, que requieren el plan de pago Blaze.
+- **Push solo en Android.** En web se usan las notificaciones locales del navegador; iOS no está configurado.
 - **Chat.** No hay chat entre las personas; se coordinan fuera de la app.
 - **Cambiar de voluntario.** No se puede cambiar de voluntario después de elegirlo.
 
 ## Uso de inteligencia artificial
 
-*(Completar por el equipo antes de la entrega.)* Se usó Claude (Anthropic) como asistente para
-proponer la estructura inicial del proyecto y escribir una primera versión del código, que el
-equipo revisó y adaptó. Indicar aquí qué decisiones tomó el equipo, qué partes modificaron y
-qué aprendieron de cada servicio.
+Se usó **Claude (Anthropic)**, a través de Claude Code, como asistente en estas tareas:
+
+- **Depuración de código:** encontrar y corregir errores. Por ejemplo, después de cerrar sesión y entrar
+  con otra cuenta se volvía a abrir el favor de una notificación anterior.
+- **Paleta de colores y logo:** propuesta de los colores terracota, salvia y crema, y diseño del logo y de
+  los íconos de la aplicación (`tool/generar_marca.py`).
+- **Código:** estructura inicial, primera versión del código de la app y módulo de notificaciones push.
+- **Documentación:** redacción de este README y del informe.
+
+Decisiones del equipo: el nombre *Encarguitos*, pensado para el público hondureño; el uso de Firebase
+como servicio de datos; y la incorporación de notificaciones push. El equipo es responsable de revisar,
+comprender y poder explicar todo el código entregado.
 
 ## Integrantes
 
-- *Nombre 1*: responsabilidades
-- *Nombre 2*: responsabilidades
-- *Nombre 3*: responsabilidades
+| Integrante | GitHub | Responsabilidades |
+|------------|--------|-------------------|
+| Guillermo Alejandro Henriquez Nuñez | `guillermohenriq` | *[completar]* |
+| *[completar nombre]* | `CristianAndin11` | *[completar]* |
+| *[completar nombre]* | `bertapp7-droid` | *[completar]* |
