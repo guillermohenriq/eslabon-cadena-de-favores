@@ -29,7 +29,7 @@ class FormularioFavorPage extends StatefulWidget {
 }
 
 class _FormularioFavorPageState extends State<FormularioFavorPage> {
-  final _favorService = FavorService();
+  late final _favorService = FavorService();
   final _formulario = GlobalKey<FormState>();
 
   late final _titulo = TextEditingController(text: widget.favor?.titulo);
@@ -173,6 +173,8 @@ class _FormularioFavorPageState extends State<FormularioFavorPage> {
                 const TituloSeccion(texto: 'Categoría'),
                 FormField<CategoriaFavor>(
                   initialValue: _categoria,
+                  // Quita el error en cuanto se elige una categoría.
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   validator: (v) => v == null ? 'Elige una categoría.' : null,
                   builder: (campo) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
