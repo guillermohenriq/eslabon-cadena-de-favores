@@ -2,7 +2,8 @@
 
 > *Cada favor suma un eslabón a tu comunidad.*
 
-Proyecto final de **Programación Móvil (CCC218) — Q4**, opción **06 “Cadena de Favores”**.
+Proyecto final de **Programación Móvil (CCC218) — Q4**, opción **06 “Cadena de Favores”**.  
+**Universidad:** CEUTEC · **Docente:** Ing. Alejandro Cruz · **Fecha:** Diciembre de 2026
 
 ## Objetivo
 
@@ -70,20 +71,23 @@ ambas personas confirman que el favor se realizó y se valoran mutuamente.
 
 ```
 lib/
-├── main.dart                 # Inicializa Firebase, preferencias y notificaciones
-├── firebase_options.dart     # Generado por `flutterfire configure`
-├── models/                   # Favor, Usuario, Oferta, Valoracion, Reputacion, enums
-├── pages/                    # Las 6 pantallas + AuthGate
-├── services/                 # Firebase, SharedPreferences, avisos locales y push
-├── widgets/                  # Componentes reutilizables
-├── theme/app_theme.dart      # Identidad visual (terracota, salvia y crema)
-└── utils/                    # Validadores y formato de fechas
-test/                         # Pruebas de modelos, validadores, formulario, avisos, push y widgets
-assets/branding/              # Logo, ícono de la app y lámina de marca
-assets/lottie/                # Animaciones: carga, éxito, error y vacío
-tool/generar_marca.py         # Dibuja el logo y los íconos a partir de una sola geometría
-tool/generar_lotties.py       # Genera las animaciones con los eslabones del logo
-firestore.rules               # Reglas de seguridad
+├── main.dart                     # Inicializa Firebase, preferencias y notificaciones
+├── firebase_options.dart         # Generado por `flutterfire configure`
+├── models/                       # Favor, Usuario, Oferta, Valoracion, Reputacion, enums
+├── pages/                        # Las 6 pantallas + AuthGate
+├── services/                     # Firebase, SharedPreferences, avisos locales y push
+├── widgets/                      # Componentes reutilizables
+├── theme/app_theme.dart          # Identidad visual (terracota, salvia y crema)
+└── utils/                        # Validadores y formato de fechas
+test/                             # Pruebas de modelos, validadores, formulario, avisos, push y widgets
+assets/branding/                  # Logo, ícono de la app y lámina de marca
+assets/lottie/                    # Animaciones: carga, éxito, error y vacío
+tool/generar_marca.py             # Dibuja el logo y los íconos a partir de una sola geometría
+tool/generar_lotties.py           # Genera las animaciones con los eslabones del logo
+firestore.rules                   # Reglas de seguridad
+CUENTAS_PRUEBA.md                 # Cuentas de demostración para pruebas rápidas
+Informe_Encarguitos.docx          # Informe técnico del proyecto final
+Encarguitos_Presentacion.pptx     # Presentación ejecutiva del proyecto
 ```
 
 ## Marca e íconos
@@ -92,6 +96,8 @@ El logo son dos eslabones entrelazados en terracota y salvia sobre crema, inclin
 Cada eslabón pasa por encima del otro en uno de los cruces, como en una cadena real.
 La geometría completa está en `tool/generar_marca.py`, y `assets/branding/lamina_de_marca.png`
 muestra cómo se construye.
+
+![Lámina de marca de Encarguitos](assets/branding/lamina_de_marca.png)
 
 - **Dentro de la app:** el widget `LogoEncarguitos` usa `logo_claro.png` u `logo_oscuro.png`
   según el tema; `IconoApp` muestra el ícono en el panel de bienvenida.
@@ -162,6 +168,13 @@ No se usa un gestor de estado externo; el estado se maneja con
 
 ## Configuración
 
+**Requisitos previos:**
+
+- **Android:** emulador o teléfono físico con **Google Play Services** (requerido por Firebase Auth y FCM).
+- **Windows:** tener activado el **Modo de programador** para el soporte de enlaces simbólicos de los plugins de Firebase (`start ms-settings:developers`).
+
+**Pasos:**
+
 1. Instalar Flutter y ejecutar `flutter pub get`.
 2. Iniciar sesión en Firebase: `firebase login`.
 3. Vincular el proyecto de Firebase: `flutterfire configure`. Esto genera `lib/firebase_options.dart`.
@@ -176,7 +189,7 @@ No se usa un gestor de estado externo; el estado se maneja con
 
 > Proyecto de Firebase del equipo: `eslabon-favores-q4`. Ya tiene Auth (correo y contraseña),
 > Firestore (`nam5`) y las reglas publicadas, así que para ejecutar la app basta con los pasos 1 y 6.
-> Las cuentas de prueba están en `CUENTAS_PRUEBA.md`.
+> Las cuentas de prueba están en [CUENTAS_PRUEBA.md](CUENTAS_PRUEBA.md).
 
 ## Notificaciones push con Firebase
 
@@ -241,7 +254,7 @@ Se usó **Claude (Anthropic)**, a través de Claude Code, como asistente en esta
 - **Paleta de colores y logo:** propuesta de los colores terracota, salvia y crema, y diseño del logo y de
   los íconos de la aplicación (`tool/generar_marca.py`).
 - **Animaciones:** diseño y código de las animaciones Lottie (`tool/generar_lotties.py`).
-- **Código:** estructura inicial, primera versión del código de la app módulo de notificaciones push y precio de los favores.
+- **Código:** estructura inicial, primera versión del código de la app, módulo de notificaciones push y precio de los favores.
 - **Documentación:** redacción de este README y del informe.
 
 Decisiones del equipo: el nombre *Encarguitos*, pensado para el público hondureño; el uso de Firebase
@@ -252,6 +265,6 @@ comprender y poder explicar todo el código entregado.
 
 | Integrante | GitHub | Responsabilidades |
 |------------|--------|-------------------|
-| Guillermo Alejandro Henriquez Nuñez | `guillermohenriq` | *[completar]* |
-| *[completar nombre]* | `CristianAndin11` | *[completar]* |
-| *[completar nombre]* | `bertapp7-droid` | *[completar]* |
+| Guillermo Alejandro Henriquez Nuñez | `guillermohenriq` | Arquitectura base, integración con Firebase (Auth, Firestore y reglas de seguridad), lógica de favores y valoraciones |
+| Cristian Alejandro Andino Morales | `CristianAndin11` | Pruebas funcionales en emulador, módulo de notificaciones push (FCM), documentación y validación de flujos |
+| Berta Maria Perdomo Paredes | `bertapp7-droid` | Interfaz de usuario, diseño adaptable, pruebas de usabilidad y presentación |
