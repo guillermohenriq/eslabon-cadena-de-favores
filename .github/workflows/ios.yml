@@ -1,0 +1,47 @@
+# Compila la app para iPhone en una Mac de GitHub (iOS no se puede compilar en Linux).
+# El .ipa sale sin firmar: se firma al instalarlo con xtool (ver README).
+name: Compilar iOS
+
+on:
+  push:
+    branches: [ios-iphone]
+    paths-ignore: ['**.md', '**.docx', '**.pptx']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Si llega un cambio nuevo, cancela la compilación anterior para no gastar minutos.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Flutter
+        run: |
+          git clone --depth 1 --branch 3.47.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Compilar sin firmar
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build ios --release --no-codesign
+
+      - name: Empaquetar el .ipa
+        run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry Encarguitos.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Encarguitos-ios
+          path: Encarguitos.ipa
+          if-no-files-found: error
+          retention-days: 14

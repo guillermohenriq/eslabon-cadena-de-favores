@@ -191,6 +191,21 @@ No se usa un gestor de estado externo; el estado se maneja con
 > Firestore (`nam5`) y las reglas publicadas, así que para ejecutar la app basta con los pasos 1 y 6.
 > Las cuentas de prueba están en [CUENTAS_PRUEBA.md](CUENTAS_PRUEBA.md).
 
+## Instalar en un iPhone (sin Mac)
+
+Compilar para iOS requiere Xcode, así que la app se compila en una Mac de GitHub Actions
+(`.github/workflows/ios.yml`) y se instala desde Linux con [xtool](https://github.com/xtool-org/xtool).
+
+1. Subir un cambio a la rama `ios-iphone` y esperar a que termine **Compilar iOS** en la pestaña *Actions*.
+2. Descargar de esa ejecución el archivo `Encarguitos-ios` y descomprimirlo: contiene `Encarguitos.ipa`, sin firmar.
+3. Conectar el iPhone por USB y aceptar *Confiar en esta computadora*.
+4. Iniciar sesión con un Apple ID (sirve uno gratuito): `xtool auth login`.
+5. Firmar e instalar: `xtool install Encarguitos.ipa`.
+6. En el iPhone, activar el *Modo de desarrollador* y confiar en el certificado en
+   *Ajustes → General → VPN y gestión de dispositivos*.
+
+Con un Apple ID gratuito la app deja de abrir a los 7 días; para renovarla se repite el paso 5.
+
 ## Notificaciones push con Firebase
 
 La app usa dos tipos de notificaciones, que comparten el canal de Android “Actividad de favores”
@@ -240,7 +255,8 @@ los temas; apertura del favor al tocarlas; y que dejan de llegar al apagar los a
 - **Push automáticos.** Los avisos automáticos (por ejemplo, “te eligieron”) funcionan con la app abierta
   o en segundo plano. Con la app cerrada solo llegan los mensajes enviados desde la consola de Firebase;
   para automatizarlos harían falta Cloud Functions, que requieren el plan de pago Blaze.
-- **Push solo en Android.** En web se usan las notificaciones locales del navegador; iOS no está configurado.
+- **Push solo en Android.** En web se usan las notificaciones locales del navegador; en iPhone solo hay notificaciones
+  locales, porque el push de Apple requiere una cuenta de desarrollador de pago.
 - **Pagos.** El precio es informativo: la app no cobra ni transfiere dinero; se paga en persona.
 - **Chat.** No hay chat entre las personas; se coordinan fuera de la app.
 - **Cambiar de voluntario.** No se puede cambiar de voluntario después de elegirlo.
@@ -254,7 +270,8 @@ Se usó **Claude (Anthropic)**, a través de Claude Code, como asistente en esta
 - **Paleta de colores y logo:** propuesta de los colores terracota, salvia y crema, y diseño del logo y de
   los íconos de la aplicación (`tool/generar_marca.py`).
 - **Animaciones:** diseño y código de las animaciones Lottie (`tool/generar_lotties.py`).
-- **Código:** estructura inicial, primera versión del código de la app, módulo de notificaciones push y precio de los favores.
+- **Código:** estructura inicial, primera versión del código de la app, módulo de notificaciones push, precio de los favores
+  y configuración para iOS.
 - **Documentación:** redacción de este README y del informe.
 
 Decisiones del equipo: el nombre *Encarguitos*, pensado para el público hondureño; el uso de Firebase
