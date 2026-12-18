@@ -1,17 +1,18 @@
-# Compila la app para iPhone en una Mac de GitHub (iOS no se puede compilar en Linux).
-# El .ipa sale sin firmar: se firma al instalarlo con xtool (ver README).
-name: Compilar iOS
+# Builds the iPhone app on a GitHub-hosted Mac (iOS can't be built on Linux).
+# The .ipa is unsigned: it is signed on install with xtool (see README).
+# Needs the repository secret FIREBASE_OPTIONS_DART: lib/firebase_options.dart encoded in base64.
+name: Build iOS
 
 on:
   push:
-    branches: [ios-iphone]
+    branches: [main]
     paths-ignore: ['**.md', '**.docx', '**.pptx']
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Si llega un cambio nuevo, cancela la compilación anterior para no gastar minutos.
+# Cancel the previous build when a newer push arrives.
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
@@ -23,17 +24,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar Flutter
+      - name: Write Firebase config
+        env:
+          FIREBASE_OPTIONS_DART: ${{ secrets.FIREBASE_OPTIONS_DART }}
+        run: echo "$FIREBASE_OPTIONS_DART" | base64 --decode > lib/firebase_options.dart
+
+      - name: Install Flutter
         run: |
           git clone --depth 1 --branch 3.47.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
-      - name: Compilar sin firmar
+      - name: Build unsigned
         run: |
           flutter pub get --enforce-lockfile
           flutter build ios --release --no-codesign
 
-      - name: Empaquetar el .ipa
+      - name: Package the .ipa
         run: |
           mkdir Payload
           cp -R build/ios/iphoneos/Runner.app Payload/
